@@ -19,9 +19,10 @@ A CyanogenMod 12.1 x86 system image, patched and baked for the modern Android Em
 | `appwidget` 服务 | 已注册，无 AppWidget NPE |
 | 图形渲染 | stock EGL + SwiftShader，正常渲染 |
 | 文件管理器 | 创建 SD 卡后正常启动 |
+| 相机 | 创建 SD 卡后可正常打开并显示预览 |
 | 固化启动 | 不带 `-writable-system` 启动成功，无 `system.img.qcow2` |
 
-> **缺陷声明：无基带（不支持通话、短信、移动数据），且存在音乐、相机等未修复问题。仅供测试/怀旧/开发使用，详见下方“已知缺陷与限制”。**
+> **缺陷声明：无基带（不支持通话、短信、移动数据），且存在音乐等未修复问题。仅供测试/怀旧/开发使用，详见下方“已知缺陷与限制”。**
 
 ## 已知缺陷与限制
 
@@ -29,20 +30,19 @@ A CyanogenMod 12.1 x86 system image, patched and baked for the modern Android Em
 | --- | --- |
 | 基带 / 通话 / 短信 / 移动数据 | **无基带**（系统显示“未知”），相关功能不可用 |
 | 音乐（Eleven） | 曾崩溃循环，当前默认禁用，未修复 |
-| 相机 | 此前启动崩溃；创建 SD 卡后未回归验证，可能仍不可用或不稳定 |
 | 音频 | 本次验证使用 `-no-audio`，未验证扬声器、麦克风或耳机 |
 | 真实硬件功能 | 无真实摄像头、GPS、传感器、蓝牙、NFC、指纹、SIM 等；模拟器虚拟设备未逐项验证 |
 | 网络 / Wi-Fi | 未完成系统级验证 |
 | GApps | 不包含 Google 服务或 Play 商店 |
 | 性能 / 图形 | SwiftShader 软件渲染；仅验证基础界面，未测试游戏、3D 或视频播放 |
 | 安全 / 稳定性 | Android 5.1.1 已停止安全更新；userdebug + test-keys，可能不稳定，勿暴露在公网 |
-| 验证范围 | 仅验证首次启动、SetupWizard、Trebuchet/桌面、设置、文件管理器、AppWidget；其他 CM 功能未完整测试 |
+| 验证范围 | 仅验证首次启动、SetupWizard、Trebuchet/桌面、设置、文件管理器、AppWidget、相机预览；其他 CM 功能未完整测试 |
 
 ## 修复了什么
 
 - **黑屏 / EGL 不匹配**：从官方 API 22 `default;x86` 系统镜像提取 stock EGL/GLES emulation、`libOpenglSystemCommon.so`、`libGLESv1_enc.so`、`libGLESv2_enc.so`、`lib_renderControl_enc.so` 及 ranchu HAL，替换 CM 旧库并补齐 ranchu 符号链接。
 - **Trebuchet 崩溃**：补入 `/system/etc/permissions/handheld_core_hardware.xml`，修复 `AppWidgetService` 未注册导致的 `IAppWidgetService.deleteHost` NPE。
-- **文件管理器 / 外部存储崩溃**：AVD 缺 `sdcard.img` 时 `/storage/sdcard` 未挂载，应用在 `ContextImpl.getExternalFilesDir()` 抛 `ArrayIndexOutOfBoundsException`。脚本会生成 512 MiB SD 卡镜像。
+- **文件管理器 / 外部存储崩溃**：AVD 缺 `sdcard.img` 时 `/storage/sdcard` 未挂载，应用在 `ContextImpl.getExternalFilesDir()` 抛 `ArrayIndexOutOfBoundsException`。脚本会生成 512 MiB SD 卡镜像；补齐后文件管理器和相机均可正常打开。
 - **ramdisk**：`boot/ramdisk-cm-patched.img` 补上 CM 的 `SYSTEMSERVERCLASSPATH`。
 - **overlay 固化**：把 `system.img.qcow2` 合并回 raw `system.img`，不再依赖可写 overlay。
 
