@@ -1,0 +1,29 @@
+# Emulator / system images (keep only the patched ramdisk tracked)
+*.img
+*.img.qcow2
+*.qcow2
+*.iso
+*.zip
+*.tar.zst
+*.lock
+userdata*
+cache.img*
+sdcard.img
+system.img*
+!boot/ramdisk-cm-patched.img
+
+# Local work / extracted stock files
+work/
+stock/
+out/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
